@@ -283,7 +283,7 @@ function makeDay(op,i){
   if(done)ev.push({t:fim,k:'end',lab:'Fim do dia',face:true});
   let st=done?(rnd()<.55?'aguardando':rnd()<.5?'aprovado':'enviado'):'campo';
   const flags=[];
-  if(rnd()<.07){flags.push('fora');}
+  if(rnd()<.03){flags.push('fora');}
   if(rnd()<.05&&done){flags.push('semass')}
   if(flags.length&&st!=='campo')st='divergencia';
   return {id:'OS '+(48000+i*3+Math.floor(rnd()*3)),op,cli,obra,ev,chegada,prev:chegada-Math.floor(rnd()<.8?rnd()*15:20+rnd()*60),fim:done?fim:null,st,flags,manut,mot:(ev.find(e=>e.k==='n')||{}).mot,log:[]};
@@ -306,7 +306,7 @@ function alerts(){
     if(d.manut&&phase(d)==='n')A.push(['red',I.wrench,`${d.op.eq} parado agora`,`${d.id}, ${d.mot}`,d]);
     if(d.chegada-d.prev>30&&A.length<12)A.push(['amb',I.clock,`Chegada ${hh(d.chegada-d.prev)} atrasada`,`${d.id}, ${d.cli}, ${d.op.filn}`,d]);
   });
-  return A.sort((x,y)=>(x[0]==='red'?0:1)-(y[0]==='red'?0:1));
+  const G={};A.forEach(x=>(G[x[1]]=G[x[1]]||[]).push(x));const ord=[I.wrench,I.pin,I.sign,I.clock].map(k=>G[k]||[]);const out=[];while(ord.some(g=>g.length))ord.forEach(g=>g.length&&out.push(g.shift()));return out;
 }
 
 /* ---------- navegação ---------- */
