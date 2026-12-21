@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<!-- Locar Apontamento · simulador v2 · MuitoMaisPlay -->
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f2124">
+<meta name="robots" content="noindex,nofollow">
+<title>Locar Apontamento · simulador v2</title>
+<meta name="claude:search" content="Simulador navegável de app de celular para operadores de guindaste: recebem a ordem de serviço com endereço e rota, entram por reconhecimento facial, fazem checklist item a item, registram chegada, liberação do cliente, pausas e paradas com botões grandes, e enviam a medição de horas assinada. Visual industrial grafite e amarelo com placa de status listrada, moldura de celular e painel de roteiro da demo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&family=Barlow+Condensed:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--y:#fff12d;--g:#33373d;--g2:#1f2124;--g3:#4b5058;--steel:#69727d;--bg:#eceef1;--card:#fff;--line:#dcdfe3;--ok:#1e9e55;--amb:#f2a900;--red:#e0312b;--sea:#3d6f8f;--ink:#1f2124;--cond:"Barlow Condensed",Montserrat,sans-serif}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{font:16px/1.4 Montserrat,system-ui,sans-serif;color:var(--ink);background:#2a2d32;overflow:hidden}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+button:focus-visible,a:focus-visible{outline:3px solid #6ec1e4;outline-offset:2px}
+svg{display:block}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.wrap{height:100%;display:grid;grid-template-columns:auto 340px;gap:48px;justify-content:center;align-items:center;padding:24px;background:radial-gradient(1200px 700px at 30% 20%,#3a3e45,#202226)}
+.frame{width:400px;height:min(860px,calc(100dvh - 48px));border-radius:54px;background:#0d0e10;padding:11px;box-shadow:0 0 0 2px #4b5058,0 40px 80px rgba(0,0,0,.55);position:relative}
+.app{width:100%;height:100%;border-radius:44px;overflow:hidden;background:var(--bg);display:flex;flex-direction:column;position:relative}
+.sb{height:46px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:4px 28px 0 34px;font-weight:700;font-size:15px;background:var(--g2);color:#fff;position:relative}
+.sb::after{content:"";position:absolute;left:50%;top:10px;width:110px;height:30px;margin-left:-55px;border-radius:20px;background:#000}
+.sb .ic{display:flex;gap:6px;align-items:center}
+.side{color:#e6e8eb;max-width:340px}
+.side h1{font-size:26px;font-weight:800;line-height:1.1;margin:0 0 6px;color:#fff}
+.side p{color:#aab1ba;font-size:14px;margin:0 0 18px}
+.steps{list-style:none;padding:0;margin:0 0 22px;counter-reset:s}
+.steps li{counter-increment:s;display:flex;gap:12px;align-items:flex-start;padding:9px 0;font-size:14px;color:#aab1ba;border-bottom:1px solid #3a3e45}
+.steps li::before{content:counter(s);flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:12px;background:#3a3e45;color:#cfd3d8}
+.steps li.on{color:#fff;font-weight:700}.steps li.on::before{background:var(--y);color:var(--g2)}
+.steps li.done::before{content:"✓";background:var(--ok);color:#fff}
+.ctl{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ctl button{min-height:44px;border-radius:12px;background:#3a3e45;color:#fff;font-weight:700;font-size:14px}
+.ctl button.wide{grid-column:span 2}
+.ctl button.hot{background:var(--y);color:var(--g2)}
+.ctl button.alert{background:var(--red)}
+.clk{display:flex;align-items:baseline;gap:10px;margin-bottom:10px;color:#aab1ba;font-size:13px}
+.clk b{font:800 44px/1 var(--cond);color:var(--y)}
+.fab{display:none}.mclose{display:none}
+@media(max-width:820px){
+ body{background:var(--g2)}
+ .wrap{display:block;padding:0;background:none}
+ .frame{width:100%;height:100dvh;border-radius:0;padding:0;box-shadow:none}
+ .app{border-radius:0}
+ .sb{display:none}
+ .side{display:none;position:fixed;inset:auto 0 0 0;max-width:none;background:#26292e;padding:18px 18px calc(18px + env(safe-area-inset-bottom));border-radius:22px 22px 0 0;z-index:50;max-height:85dvh;overflow:auto;box-shadow:0 -20px 50px rgba(0,0,0,.5)}
+ .side.open{display:block}
+ .mclose{display:block}
+ .fab{display:flex;position:fixed;right:12px;bottom:calc(150px + env(safe-area-inset-bottom));z-index:40;background:rgba(31,33,36,.85);color:var(--y);font-weight:800;font-size:13px;padding:8px 12px;border-radius:999px;gap:6px;align-items:center;border:1px solid #4b5058}
+}
+</style>
+<div class="wrap">
+  <div class="frame">
+    <div class="app" id="app">
+      <div class="sb"><span id="sbt">06:50</span><span class="ic" id="sbi"></span></div>
+      <div id="hdr"></div>
+      <main class="view" id="view"></main>
+      <nav class="tabs" id="tabs" aria-label="Menu do app"></nav>
+      <div class="scrim" id="scrim"></div>
+      <section class="sheet" id="sheet" role="dialog" aria-modal="true"></section>
+      <div class="toast" id="toast" role="status"></div>
+    </div>
+  </div>
+  <aside class="side" id="side" aria-label="Roteiro da demonstração">
+    <h1>Locar Apontamento</h1>
+    <p>Simulador da proposta MuitoMaisPlay. Dados fictícios; câmera, GPS e Protheus simulados.</p>
+    <ol class="steps" id="roteiro"></ol>
+    <div class="clk"><b id="clk">06:50</b>relógio da demo</div>
+    <div class="ctl">
+      <button type="button" id="c15">+15 min</button>
+      <button type="button" id="c60">+1 hora</button>
+      <button type="button" id="cnet">Tirar sinal</button>
+      <button type="button" id="cex" class="hot">Dia exemplo</button>
+      <button type="button" id="crs" class="wide">Recomeçar a demo</button>
+      <button type="button" id="cfx" class="wide hot mclose">Voltar ao app</button>
+    </div>
+  </aside>
+  <button class="fab" type="button" id="fab" aria-controls="side">Demo <span id="fclk">06:50</span></button>
+</div>
+
+<style>
+.hd{flex:none;background:var(--g2);color:#fff;padding:14px 18px 16px;display:flex;align-items:center;gap:12px}
+@media(max-width:820px){.hd{padding-top:calc(14px + env(safe-area-inset-top))}}
+.logo{font:900 24px/1 Montserrat,sans-serif;letter-spacing:-1px;font-style:italic}
+.logo i{display:inline-block;width:8px;height:8px;background:var(--y);margin-left:2px;transform:skewX(-12deg)}
+.hd .t{font-size:13px;color:#aab1ba;line-height:1.2}
+.hd .t b{display:block;color:#fff;font-size:17px}
+.hd .bk{width:44px;height:44px;margin:-6px 0 -6px -10px;border-radius:50%;display:grid;place-items:center;color:#fff}
+.net{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:#cfd3d8}
+.net i{width:9px;height:9px;border-radius:50%;background:var(--ok)}
+.net.off i{background:var(--amb)}
+.view>*{flex:none}
+.view{flex:1;overflow-y:auto;overflow-x:hidden;padding:16px 16px 24px;display:flex;flex-direction:column;gap:14px;scroll-behavior:smooth}
+.tabs{flex:none;display:grid;grid-template-columns:repeat(4,1fr);background:#fff;border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+.tabs button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;min-height:56px;font-size:12px;font-weight:700;color:var(--steel);border-radius:12px}
+.tabs button svg{width:26px;height:26px}
+.tabs button.on{color:var(--g2)}
+.tabs button.on svg{color:var(--g2)}
+.tabs button.on span{box-shadow:inset 0 -3px var(--y)}
+</style>
+
+<style>
+.plate{border-radius:18px;overflow:hidden;background:var(--g2);color:#fff;position:relative}
+.plate .hz{height:12px;background:repeating-linear-gradient(-45deg,var(--y) 0 14px,var(--g2) 14px 28px)}
+.plate .in{padding:14px 18px 18px;display:grid;grid-template-columns:1fr auto;gap:6px 12px;align-items:end}
+.plate .st{font-size:14px;font-weight:700;color:#aab1ba;grid-column:1/-1;display:flex;align-items:center;gap:8px}
+.plate .st i{width:12px;height:12px;border-radius:3px;background:var(--c,var(--y))}
+.plate .ph{font-size:27px;font-weight:800;line-height:1.08;grid-column:1/-1}
+.plate .tm{grid-column:2;grid-row:3;font:800 60px/.85 var(--cond);color:var(--c,var(--y));text-align:right;font-variant-numeric:tabular-nums}
+.plate .tm small{display:block;font:600 12px Montserrat;color:#aab1ba;text-align:right;margin-top:4px}
+.plate .sub{grid-column:1;grid-row:3;align-self:end;font-size:13px;color:#aab1ba}
+.cta{width:100%;min-height:72px;border-radius:18px;display:flex;align-items:center;gap:14px;padding:12px 20px;font-size:20px;font-weight:800;text-align:left;line-height:1.15;transition:transform .08s}
+.cta:active{transform:scale(.98)}
+.cta svg{width:32px;height:32px;flex:none}
+.cta small{display:block;font-size:13px;font-weight:600;opacity:.75}
+.cta.y{background:var(--y);color:var(--g2);box-shadow:0 4px 0 #c9bd00}
+.cta.d{background:var(--g);color:#fff;box-shadow:0 4px 0 #15171a}
+.cta.r{background:var(--red);color:#fff;box-shadow:0 4px 0 #a51f1a}
+.cta.w{background:#fff;color:var(--g2);box-shadow:0 0 0 2px var(--line) inset}
+.cta:disabled{opacity:.4}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{background:#fff;border-radius:16px;min-height:96px;padding:14px;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;text-align:left;font-weight:800;font-size:16px;line-height:1.15;box-shadow:0 0 0 1px var(--line) inset}
+.tile svg{width:30px;height:30px}
+.tile.r svg{color:var(--red)}.tile.a svg{color:var(--amb)}.tile.s svg{color:var(--sea)}.tile.g svg{color:var(--g)}
+.box{background:#fff;border-radius:16px;padding:16px;box-shadow:0 0 0 1px var(--line) inset}
+.k{font-size:13px;font-weight:700;color:var(--steel);margin:0 0 4px}
+.v{font-size:17px;font-weight:700;margin:0}
+.big{font-size:22px;font-weight:800;line-height:1.15;margin:0}
+.muted{color:var(--steel);font-size:14px}
+.rowx{display:flex;align-items:center;gap:12px}
+.rowx+.rowx{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.ico{width:42px;height:42px;border-radius:12px;background:var(--bg);display:grid;place-items:center;flex:none;color:var(--g)}
+.ico svg{width:22px;height:22px}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;padding:5px 10px;border-radius:999px;background:var(--bg)}
+.chip.ok{background:#dff3e7;color:#14703c}.chip.wa{background:#fff1cc;color:#7a5600}
+.geo{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:700;background:#dff3e7;color:#14703c;border-radius:14px;padding:12px 14px}
+.geo i{width:10px;height:10px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 0 rgba(30,158,85,.5);animation:pulse 1.8s infinite;flex:none}
+@keyframes pulse{to{box-shadow:0 0 0 12px rgba(30,158,85,0)}}
+.osn{font:800 15px var(--cond);letter-spacing:.3px;color:var(--steel)}
+.sec{font-size:15px;font-weight:800;margin:6px 2px -4px}
+</style>
+
+<style>
+.scrim{position:absolute;inset:0;background:rgba(15,16,18,.55);opacity:0;pointer-events:none;transition:opacity .2s;z-index:20}
+.scrim.on{opacity:1;pointer-events:auto}
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:21;background:var(--bg);border-radius:26px 26px 0 0;padding:10px 16px calc(18px + env(safe-area-inset-bottom));max-height:90%;overflow-y:auto;transform:translateY(105%);transition:transform .28s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column;gap:12px}
+.sheet.on{transform:none}
+.grab{width:44px;height:5px;border-radius:3px;background:#c3c8ce;margin:0 auto 4px}
+.toast{position:absolute;left:14px;right:14px;bottom:86px;z-index:30;background:var(--g2);color:#fff;border-radius:14px;padding:13px 16px;font-weight:700;font-size:15px;display:flex;gap:10px;align-items:center;transform:translateY(20px);opacity:0;transition:.25s;pointer-events:none}
+.toast.on{transform:none;opacity:1}
+.toast i{width:10px;height:28px;border-radius:3px;background:var(--y);flex:none}
+.scan{width:230px;height:230px;margin:8px auto;position:relative;border-radius:50%;background:radial-gradient(circle at 50% 38%,#4b5058,#1f2124 70%);display:grid;place-items:center;overflow:hidden}
+.scan svg.p{width:150px;height:150px;color:#7d858f}
+.scan .ln{position:absolute;left:0;right:0;height:3px;background:var(--y);box-shadow:0 0 18px var(--y);top:15%;animation:scan 1.4s ease-in-out infinite alternate}
+@keyframes scan{to{top:85%}}
+.scan.ok .ln{display:none}
+.scan .ck{position:absolute;inset:0;display:none;place-items:center;background:rgba(30,158,85,.88)}
+.scan.ok .ck{display:grid}
+.scan .ck svg{width:90px;height:90px;color:#fff}
+.brk{position:absolute;inset:18px;border-radius:50%;border:4px dashed rgba(255,241,45,.5)}
+.yn{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.yn button{min-height:84px;border-radius:18px;font-size:21px;font-weight:800;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.yn button svg{width:30px;height:30px}
+.yn .s{background:var(--ok);color:#fff;box-shadow:0 4px 0 #157a40}
+.yn .n{background:#fff;color:var(--red);box-shadow:0 0 0 3px var(--red) inset}
+.prog{height:10px;border-radius:6px;background:#d5d9de;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--g)}
+.item{background:#fff;border-radius:22px;padding:24px 18px;text-align:center;box-shadow:0 0 0 1px var(--line) inset}
+.item svg{width:96px;height:96px;margin:0 auto 12px;color:var(--g)}
+.item h2{font-size:24px;line-height:1.15;margin:0 0 6px}
+.cam{height:220px;border-radius:18px;background:linear-gradient(160deg,#3b4048,#1b1d20);position:relative;display:grid;place-items:center;color:#9aa1aa;font-weight:700;overflow:hidden}
+.cam::before,.cam::after{content:"";position:absolute;width:40px;height:40px;border:4px solid var(--y)}
+.cam::before{top:14px;left:14px;border-right:0;border-bottom:0}
+.cam::after{bottom:14px;right:14px;border-left:0;border-top:0}
+.cam.shot{background:linear-gradient(160deg,#6a5a45,#2e2620)}
+.shut{width:78px;height:78px;border-radius:50%;margin:0 auto;background:#fff;box-shadow:0 0 0 5px var(--g2),0 0 0 8px #fff}
+.mic{width:110px;height:110px;border-radius:50%;margin:6px auto;background:var(--red);color:#fff;display:grid;place-items:center;box-shadow:0 0 0 10px rgba(224,49,43,.15)}
+.mic svg{width:46px;height:46px}
+.mic.rec{animation:pulse2 1.2s infinite}
+@keyframes pulse2{50%{box-shadow:0 0 0 22px rgba(224,49,43,.08)}}
+.wave{display:flex;gap:4px;justify-content:center;align-items:center;height:40px}
+.wave i{width:6px;border-radius:3px;background:var(--g);height:30%;animation:w .7s ease-in-out infinite alternate}
+@keyframes w{to{height:100%}}
+canvas{width:100%;height:180px;background:#fff;border-radius:16px;box-shadow:0 0 0 2px var(--g3) inset;touch-action:none;display:block}
+.inp{width:100%;font-size:18px;padding:14px 16px;border-radius:14px;border:0;box-shadow:0 0 0 2px var(--line) inset;background:#fff;min-height:58px}
+.inp:focus{outline:none;box-shadow:0 0 0 3px var(--g) inset}
+.opt{width:100%;min-height:76px;border-radius:18px;background:#fff;box-shadow:0 0 0 2px var(--line) inset;display:flex;gap:14px;align-items:center;padding:12px 16px;text-align:left;font-size:18px;font-weight:800}
+.opt svg{width:30px;height:30px;flex:none}
+.opt small{display:block;font-size:13px;font-weight:600;color:var(--steel)}
+.opt.sel{background:var(--y);box-shadow:0 0 0 3px var(--g2) inset}
+</style>
+
+<style>
+.map{border-radius:18px;overflow:hidden;background:#e3e6ea;position:relative}
+.map svg{width:100%;height:auto}
+.route{stroke-dasharray:900;stroke-dashoffset:900;animation:draw 1.6s .2s ease-out forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.eta{position:absolute;left:12px;top:12px;background:var(--g2);color:#fff;border-radius:12px;padding:8px 12px}
+.eta b{font:800 30px/1 var(--cond);color:var(--y);display:block}
+.eta span{font-size:12px;color:#aab1ba}
+.nav2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.nav2 a{min-height:60px;border-radius:16px;display:flex;align-items:center;justify-content:center;gap:8px;font-weight:800;font-size:16px;text-decoration:none;color:#fff}
+.nav2 a svg{width:24px;height:24px}
+.waze{background:#33ccff;color:#0b2a36!important}.gm{background:#fff;color:var(--g2)!important;box-shadow:0 0 0 2px var(--line) inset}
+.tl{display:flex;height:54px;border-radius:12px;overflow:hidden;gap:2px;background:#fff}
+.tl div{min-width:3px}
+.lg{display:grid;grid-template-columns:1fr;gap:8px;margin-top:12px}
+.lg span{display:flex;gap:8px;align-items:center;font-size:13px;font-weight:700}
+.lg i{width:14px;height:14px;border-radius:4px;flex:none}
+.lg b{margin-left:auto;font:800 17px var(--cond)}
+.tots{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tots div{border-radius:16px;padding:14px;color:#fff}
+.tots b{display:block;font:800 52px/.9 var(--cond)}
+.tots span{font-size:13px;font-weight:700;opacity:.85}
+.ev{display:grid;grid-template-columns:54px 1fr auto;gap:10px;align-items:start;padding:11px 0;border-top:1px solid var(--line);font-size:15px}
+.ev:first-child{border:0}
+.ev b{font:800 19px var(--cond)}
+.ev em{font-style:normal;font-size:12px;color:var(--steel);display:block}
+.ev .tg{display:flex;gap:4px}
+.ev .tg svg{width:18px;height:18px;color:var(--ok)}
+.send{display:flex;flex-direction:column;gap:2px}
+.sr{display:flex;align-items:center;gap:12px;padding:12px 0;font-weight:700;opacity:.35;transition:opacity .3s}
+.sr.on{opacity:1}
+.sr i{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--line);flex:none}
+.sr.on i{background:var(--ok);color:#fff}
+.sr i svg{width:18px;height:18px}
+.done{background:var(--g2);color:#fff;border-radius:22px;padding:26px 18px;text-align:center}
+.done .ck{width:84px;height:84px;border-radius:50%;background:var(--ok);display:grid;place-items:center;margin:0 auto 12px;animation:pop .4s cubic-bezier(.2,1.6,.4,1)}
+.done .ck svg{width:46px;height:46px;color:#fff}
+@keyframes pop{from{transform:scale(.4)}}
+.done h2{margin:0;font-size:26px}
+.hist{display:grid;grid-template-columns:62px 1fr 54px;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line);font-size:14px;font-weight:700}
+.hist:first-of-type{border:0}
+.hist .bar{height:16px;border-radius:5px;background:var(--bg);overflow:hidden;display:flex}
+.hist b{font:800 20px var(--cond);text-align:right}
+.ag{display:grid;grid-template-columns:58px 1fr;gap:12px;align-items:center}
+.ag .d{background:var(--g2);color:#fff;border-radius:12px;text-align:center;padding:8px 0;font-weight:700;font-size:12px}
+.ag .d b{display:block;font:800 28px/1 var(--cond);color:var(--y)}
+.splash{position:absolute;inset:0;z-index:40;background:var(--g2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#fff;transition:opacity .4s}
+.splash .logo{font-size:52px}
+.splash .hz{width:160px;height:10px;background:repeating-linear-gradient(-45deg,var(--y) 0 12px,var(--g2) 12px 24px)}
+.splash.out{opacity:0;pointer-events:none}
+</style>
+
+<script>
+{
+const svg=(p,f)=>`<svg viewBox="0 0 24 24" fill="${f?'currentColor':'none'}" stroke="${f?'none':'currentColor'}" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const I={
+ home:svg('<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>'),
+ cal:svg('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>'),
+ clock:svg('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),
+ user:svg('<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>'),
+ pin:svg('<path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.6"/>'),
+ nav:svg('<path d="M3 11l18-8-8 18-2-8z"/>'),
+ truck:svg('<path d="M2 6h11v10H2zM13 9h5l3 4v3h-8"/><circle cx="6" cy="18" r="2"/><circle cx="17" cy="18" r="2"/>'),
+ play:svg('<path d="M7 4v16l13-8z"/>',1),
+ pause:svg('<rect x="5" y="4" width="5" height="16" rx="1.5"/><rect x="14" y="4" width="5" height="16" rx="1.5"/>',1),
+ wrench:svg('<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/>'),
+ mic:svg('<rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>'),
+ cam:svg('<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.6"/>'),
+ list:svg('<path d="M9 6h11M9 12h11M9 18h11"/><path d="M3.5 6l1.2 1.2L7 5M3.5 12l1.2 1.2L7 11M3.5 18l1.2 1.2L7 17"/>'),
+ stop:svg('<rect x="5" y="5" width="14" height="14" rx="2.5"/>',1),
+ sign:svg('<path d="M3 19c3 0 4-7 6-7s1 5 3 5 3-4 5-4 2 3 4 3"/>'),
+ face:svg('<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><circle cx="9" cy="10" r=".8" fill="currentColor"/><circle cx="15" cy="10" r=".8" fill="currentColor"/><path d="M9 15c1.7 1.3 4.3 1.3 6 0M12 10v3"/>'),
+ check:svg('<path d="M5 12.5l4.5 4.5L19 7.5"/>'),
+ x:svg('<path d="M6 6l12 12M18 6L6 18"/>'),
+ back:svg('<path d="M15 5l-7 7 7 7"/>'),
+ phone:svg('<path d="M5 3h4l2 5-3 2a12 12 0 0 0 6 6l2-3 5 2v4a2 2 0 0 1-2 2A17 17 0 0 1 3 5a2 2 0 0 1 2-2z"/>'),
+ doc:svg('<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/>'),
+ shield:svg('<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>'),
+ crane:svg('<path d="M4 20h9M7 20V9l11-5v3L9 11M18 7v6M16 13h4v3h-4z"/>'),
+ cloud:svg('<path d="M7 18a4 4 0 0 1-.6-8A6 6 0 0 1 18 9a4.5 4.5 0 0 1-.5 9z"/><path d="M11 13l-2 3h3l-2 3"/>'),
+ hand:svg('<path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12M11 11V4.5a1.5 1.5 0 0 1 3 0V12M14 11.5V6a1.5 1.5 0 0 1 3 0v8a7 7 0 0 1-7 7h-.5a6 6 0 0 1-4.6-2.2L3 15.5a1.6 1.6 0 0 1 2.4-2L8 16"/>'),
+ signal:svg('<path d="M4 20v-3M9 20v-7M14 20v-11M19 20V5"/>'),
+ send:svg('<path d="M4 20l17-8L4 4l2 8zM6 12h7"/>'),
+ face2:svg('<circle cx="12" cy="9" r="4.5"/><path d="M3.5 22c1.8-4.6 5-6.8 8.5-6.8s6.7 2.2 8.5 6.8"/>')
+};
+const CK=[
+ ['Pneus e rodas','Sem corte, bolha ou parafuso solto',svg('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.5"/><path d="M12 3v5.5M12 15.5V21M3 12h5.5M15.5 12H21"/>')],
+ ['Vazamentos','Nada de óleo, diesel ou hidráulico no chão',svg('<path d="M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z"/>')],
+ ['Cabo de aço e gancho','Cabo sem fio partido, trava do gancho fechando',svg('<path d="M12 2v9"/><path d="M12 11a4 4 0 1 1-4 4"/><path d="M8 15l2-1"/>')],
+ ['Patolas e sapatas','Abrem e travam, sapatas inteiras',svg('<path d="M3 18h18M6 18v-4h12v4M4 14l3-6h10l3 6"/><rect x="8" y="5" width="8" height="3" rx="1"/>')],
+ ['Limitador de carga','Liga, mostra peso e alarma',svg('<path d="M4 16a8 8 0 0 1 16 0"/><path d="M12 16l4-5"/><circle cx="12" cy="16" r="1.3" fill="currentColor"/>')],
+ ['Buzina, luzes e alarme de ré','Tudo funcionando',svg('<path d="M4 10v4h4l6 4V6L8 10z"/><path d="M17 9a4 4 0 0 1 0 6M19.5 6.5a7.5 7.5 0 0 1 0 11"/>')],
+ ['Extintor e kit de emergência','No lugar e dentro da validade',svg('<rect x="8" y="7" width="8" height="14" rx="3"/><path d="M10 7V4h4M14 4l4-1M12 11v4"/>')]
+];
+const OS={n:'OS 48213',cli:'Braskem',obra:'UNIB 2 · Polo de Camaçari',end:'Rua Eteno, 1561 · Polo Petroquímico, Camaçari (BA)',q:'Rua Eteno 1561 Camaçari BA',hora:'07:00',resp:'Eng. Marcos Teixeira',tel:'(71) 9 9812-4400',eq:'Guindaste LTM 1250-5.1',pl:'GRU-0412',serv:'Içamento de vaso de pressão de 18 t, raio de 24 m',contrato:'Por hora, mínimo de 8 h',acesso:'Portaria 3. Apresente crachá e ASO. Velocidade máxima 30 km/h dentro do polo.',docs:[['Plano de rigging','Aprovado'],['ART do içamento','Anexada'],['Permissão de trabalho','Emitida na portaria']],km:'18 km',eta:'32 min'};
+const OP={n:'Antônio Carlos Silva',f:'Antônio',mat:'Matrícula 10482',base:'Filial Camaçari'};
+const MOT=[['man','Manutenção ou quebra','Não é cobrado do cliente',I.wrench],['cli','Cliente parou a frente','Cobrado: à disposição',I.hand],['clima','Chuva ou vento forte','Cobrado: à disposição',I.cloud]];
+const PH={os:['Ordem de serviço recebida','var(--y)'],desloc:['A caminho da obra','#6ec1e4'],disp:['À disposição do cliente','var(--amb)'],op:['Operando','#3ddc84'],pausa:['Pausa para almoço','#c3c8ce'],parada:['Equipamento parado','#ff5a52'],fim:['Dia encerrado','var(--y)']};
+const CAT={m:['Deslocamento','var(--sea)','conforme contrato'],d:['À disposição','var(--amb)','cobra'],c:['Operando','var(--ok)','cobra'],i:['Intervalo','#a4acb5','não cobra'],n:['Manutenção','var(--red)','não cobra']};
+const ROT=['Entrar com o rosto','Ver a ordem de serviço','Seguir a rota até a obra','Avisar a chegada','Fazer o checklist','Cliente libera e assina','Pausas e paradas','Encerrar e enviar'];
+
+const fresh=()=>({boot:false,auth:false,tab:'hoje',scr:'hoje',clock:6*60+5,online:true,phase:'os',ev:[],chk:{},ci:0,cli:'',motivo:null,queue:0,sent:false});
+let S=fresh(),sheet=null;
+const $=id=>document.getElementById(id);
+const hm=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+const hd=m=>`${Math.floor(m/60)}:${String(m%60).padStart(2,'0')}`;
+const dur=m=>{const h=Math.floor(m/60),r=m%60;return h?(r?`${h}h${String(r).padStart(2,'0')}`:`${h}h`):`${r}min`};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let tt;
+const toast=m=>{const t=$('toast');t.innerHTML=`<i></i><span>${esc(m)}</span>`;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2600)};
+const snap=()=>window.claude?.hot?.snapshot?.(()=>({...S,pending:null}));
+
+const catOf=e=>({saida:'m',cheguei:'d',liberou:'c',voltei:'c',retomei:'c',pausa:'i'})[e.type]||(e.type==='parada'?(e.mot==='man'?'n':'d'):null);
+const phaseEv=()=>S.ev.filter(e=>e.type!=='nota');
+function segs(end){const ev=phaseEv(),o=[];ev.forEach((e,i)=>{const k=catOf(e);if(!k)return;const b=i+1<ev.length?ev[i+1].t:end;if(b>e.t)o.push({a:e.t,b,k})});return o}
+function tot(end){const t={m:0,d:0,c:0,i:0,n:0};segs(end).forEach(s=>t[s.k]+=s.b-s.a);return t}
+const last=()=>{const p=phaseEv();return p[p.length-1]};
+const endT=()=>S.phase==='fim'?last().t:S.clock;
+function add(type,label,phase,x={}){S.ev.push({t:S.clock,type,label,...x});if(phase)S.phase=phase;if(!S.online)S.queue++;toast(`${hm(S.clock)}  ${label}${S.online?'':' (salvo no celular)'}`)}
+const stepIdx=()=>!S.auth?0:S.phase==='os'?1:S.phase==='desloc'?2:S.phase==='disp'?(Object.keys(S.chk).length<CK.length?4:5):S.phase==='fim'?7:6;
+
+/* header + tabs */
+function header(){
+  const sub={hoje:['Bom dia, '+OP.f,OP.base],os:[OS.n,OS.cli],rota:['Rota até a obra',OS.km+' da '+OP.base],check:['Checklist diário',OS.pl],resumo:['Resumo do dia',hm(endT())],envio:['Relatório enviado',''],agenda:['Agenda','Próximos serviços'],hist:['Histórico','Últimos dias'],perfil:['Meus dados','']}[S.scr]||['',''];
+  const back=['os','rota','check','resumo','envio'].includes(S.scr);
+  $('hdr').innerHTML=`<header class="hd">${back?`<button class="bk" type="button" data-go="hoje" aria-label="Voltar">${I.back}</button>`:`<span class="logo">LOCAR<i></i></span>`}<div class="t"><b>${sub[0]}</b>${sub[1]}</div><span class="net ${S.online?'':'off'}"><i></i>${S.online?'Online':'Sem sinal'+(S.queue?` (${S.queue})`:'')}</span></header>`;
+  const T=[['hoje','Hoje',I.home],['agenda','Agenda',I.cal],['hist','Histórico',I.clock],['perfil','Eu',I.user]];
+  $('tabs').innerHTML=T.map(([k,l,i])=>`<button type="button" data-tab="${k}" class="${S.tab===k?'on':''}">${i}<span>${l}</span></button>`).join('');
+  $('tabs').style.display=S.auth?'':'none';
+}
+
+function plate(){
+  const [t,c]=PH[S.phase];const l=last();const since=l?S.clock-l.t:0;
+  const sub={os:`Chegada na obra às ${OS.hora}`,desloc:`${OS.km} até ${OS.cli}. Chegada prevista ${OS.hora}`,disp:'Esse tempo é cobrado do cliente',op:`${OS.eq} trabalhando`,pausa:'Não conta como hora de operação',parada:(MOT.find(m=>m[0]===S.motivo)||[,'',''])[1]+'. '+((MOT.find(m=>m[0]===S.motivo)||[,'',''])[2]),fim:`Encerrado às ${hm(endT())}`}[S.phase];
+  const showT=l&&S.phase!=='fim';
+  return `<div class="plate" style="--c:${c}"><div class="hz"></div><div class="in"><div class="st"><i></i>Agora</div><div class="ph">${t}</div>${showT?`<div class="tm">${hd(since)}<small>há</small></div>`:`<div class="tm">${S.phase==='os'?OS.hora:''}<small>${S.phase==='os'?'chegada':''}</small></div>`}<div class="sub">${esc(sub)}</div></div></div>`;
+}
+
+const V={
+hoje(){
+  const p=S.phase,done=Object.keys(S.chk).length===CK.length,t=tot(S.clock);
+  let h=plate();
+  if(p==='os')h+=`<button class="cta y" type="button" data-act="sair">${I.truck}<span>Sair para a obra<small>Abre a rota e avisa a base</small></span></button><button class="cta w" type="button" data-go="os">${I.doc}<span>Ver ordem de serviço<small>${OS.n}, ${OS.cli}</small></span></button>`;
+  if(p==='desloc')h+=`<button class="cta y" type="button" data-act="cheguei">${I.pin}<span>Cheguei na obra<small>Confirma com rosto e GPS</small></span></button><button class="cta w" type="button" data-go="rota">${I.nav}<span>Ver rota<small>${OS.eta}, ${OS.km}</small></span></button>`;
+  if(p==='disp')h+=done?`<button class="cta y" type="button" data-sheet="cliente">${I.sign}<span>Cliente liberou<small>O responsável assina e o trabalho começa</small></span></button><div class="geo"><i></i>Checklist feito, equipamento pronto</div>`:`<button class="cta y" type="button" data-go="check">${I.list}<span>Fazer checklist<small>${Object.keys(S.chk).length} de ${CK.length} itens</small></span></button>`;
+  if(p==='op')h+=`<div class="grid2"><button class="tile g" type="button" data-act="pausa">${I.pause}Pausa para almoço</button><button class="tile r" type="button" data-sheet="parada">${I.wrench}Parar o trabalho</button><button class="tile s" type="button" data-sheet="nota">${I.mic}Falar uma ocorrência</button><button class="tile a" type="button" data-go="resumo">${I.stop}Encerrar o dia</button></div>`;
+  if(p==='pausa')h+=`<button class="cta y" type="button" data-act="voltei">${I.play}<span>Voltei do almoço</span></button>`;
+  if(p==='parada')h+=`<button class="cta y" type="button" data-act="retomei">${I.play}<span>Voltar a trabalhar</span></button>`;
+  if(p==='fim')h+=`<button class="cta d" type="button" data-go="${S.sent?'envio':'resumo'}">${I.list}<span>${S.sent?'Ver envio':'Revisar e enviar o dia'}</span></button>`;
+  if(['disp','op','pausa','parada'].includes(p))h+=`<div class="geo"><i></i>Você está na obra, a 80 m do ponto marcado</div>`;
+  if(S.ev.length&&p!=='os')h+=`<div class="tots"><div style="background:var(--ok)"><b>${dur(t.c+t.d)}</b><span>cobráveis até agora</span></div><div style="background:var(--g)"><b>${dur(t.n)}</b><span>em manutenção</span></div></div>`;
+  h+=`<p class="sec">Serviço de hoje</p><button class="box" type="button" data-go="os" style="text-align:left;width:100%"><div class="rowx"><div class="ico">${I.crane}</div><div style="flex:1"><p class="osn">${OS.n}</p><p class="v">${OS.eq}</p><p class="muted" style="margin:0">${OS.cli}, ${OS.obra}</p></div></div></button>`;
+  return h;
+},
+os(){
+  return `<div class="box"><p class="osn">${OS.n} · vinda do Protheus</p><p class="big">${OS.cli}</p><p class="muted" style="margin:4px 0 0">${OS.obra}</p></div>
+  <div class="map">${mapSvg(false)}<div class="eta"><b>${OS.hora}</b><span>chegada na obra</span></div></div>
+  <div class="box"><div class="rowx"><div class="ico">${I.pin}</div><div><p class="k">Endereço</p><p class="v">${OS.end}</p></div></div>
+  <div class="rowx"><div class="ico">${I.user}</div><div style="flex:1"><p class="k">Responsável na obra</p><p class="v">${OS.resp}</p><p class="muted" style="margin:0">${OS.tel}</p></div><a class="ico" href="tel:+5571998124400" aria-label="Ligar para o responsável" style="background:var(--y)">${I.phone}</a></div>
+  <div class="rowx"><div class="ico">${I.crane}</div><div><p class="k">Equipamento</p><p class="v">${OS.eq}, ${OS.pl}</p></div></div>
+  <div class="rowx"><div class="ico">${I.list}</div><div><p class="k">Serviço</p><p class="v">${OS.serv}</p><p class="muted" style="margin:0">Contrato: ${OS.contrato}</p></div></div></div>
+  <p class="sec">Documentos de segurança</p>
+  <div class="box">${OS.docs.map(([a,b])=>`<div class="rowx"><div class="ico">${I.shield}</div><div style="flex:1"><p class="v">${a}</p></div><span class="chip ok">${b}</span></div>`).join('')}</div>
+  <div class="box" style="background:#fff8c2;box-shadow:none"><p class="k" style="color:#6b5e00">Como entrar na obra</p><p class="v" style="font-weight:600">${OS.acesso}</p></div>
+  ${S.phase==='os'?`<button class="cta y" type="button" data-act="sair">${I.truck}<span>Sair para a obra</span></button>`:''}`;
+},
+rota(){
+  const enc=encodeURIComponent(OS.q);
+  return `<div class="map">${mapSvg(true)}<div class="eta"><b>${OS.eta}</b><span>${OS.km} até a obra</span></div></div>
+  <div class="nav2"><a class="waze" href="https://waze.com/ul?q=${enc}&navigate=yes">${I.nav}Waze</a><a class="gm" href="https://www.google.com/maps/dir/?api=1&destination=${enc}">${I.pin}Google Maps</a></div>
+  <div class="box"><div class="rowx"><div class="ico">${I.pin}</div><div><p class="k">Destino</p><p class="v">${OS.end}</p></div></div><div class="rowx"><div class="ico">${I.shield}</div><div><p class="k">Na chegada</p><p class="v" style="font-weight:600">${OS.acesso}</p></div></div></div>
+  <div class="geo" style="background:#e1edf4;color:var(--sea)"><i style="background:var(--sea)"></i>Quando você chegar, o app percebe sozinho e pede para confirmar.</div>
+  ${S.phase==='desloc'?`<button class="cta y" type="button" data-act="cheguei">${I.pin}<span>Cheguei na obra</span></button>`:''}`;
+},
+check(){
+  const n=Object.keys(S.chk).length;
+  if(S.ci>=CK.length){
+    const bad=Object.values(S.chk).filter(v=>v==='bad').length;
+    return `<div class="prog"><i style="width:100%"></i></div><div class="item"><div style="color:${bad?'var(--amb)':'var(--ok)'}">${bad?I.wrench:I.check}</div><h2>${bad?`${bad} item com problema`:'Tudo certo'}</h2><p class="muted">${bad?'A manutenção já recebeu a foto. Você pode operar se o supervisor liberar.':'Equipamento pronto para trabalhar.'}</p></div>
+    <div class="box">${CK.map(([t],i)=>`<div class="rowx"><div class="ico" style="color:${S.chk[i]==='ok'?'var(--ok)':'var(--red)'}">${S.chk[i]==='ok'?I.check:I.x}</div><p class="v" style="flex:1">${t}</p><button type="button" class="chip" data-ci="${i}">Mudar</button></div>`).join('')}</div>
+    <button class="cta y" type="button" data-act="chkfim">${I.check}<span>Concluir checklist</span></button>`;
+  }
+  const [t,d,ic]=CK[S.ci];
+  return `<div class="rowx" style="justify-content:space-between"><span class="k" style="margin:0">Item ${S.ci+1} de ${CK.length}</span>${S.ci>0?`<button type="button" class="chip" data-act="ckback">Voltar um</button>`:''}</div><div class="prog"><i style="width:${n/CK.length*100}%"></i></div>
+  <div class="item">${ic}<h2>${t}</h2><p class="muted" style="margin:0">${d}</p></div>
+  <div class="yn"><button type="button" class="s" data-ck="ok">${I.check}Está certo</button><button type="button" class="n" data-ck="bad">${I.x}Tem problema</button></div>`;
+},
+resumo(){
+  const e=endT(),sg=segs(e),t=tot(e);
+  const cats=Object.keys(CAT).filter(k=>t[k]);
+  return `<div class="tots"><div style="background:var(--ok)"><b>${dur(t.c+t.d)}</b><span>horas cobráveis</span></div><div style="background:var(--red)"><b>${dur(t.n)}</b><span>manutenção, não cobra</span></div></div>
+  <div class="box"><p class="k">Seu dia</p><div class="tl">${sg.map(s=>`<div style="flex:${s.b-s.a};background:${CAT[s.k][1]}" title="${CAT[s.k][0]}"></div>`).join('')||'<div style="flex:1;background:var(--bg)"></div>'}</div><div class="rowx" style="justify-content:space-between;font:800 15px var(--cond);color:var(--steel);margin-top:6px"><span>${sg[0]?hm(sg[0].a):''}</span><span>${hm(e)}</span></div>
+  <div class="lg">${cats.map(k=>`<span><i style="background:${CAT[k][1]}"></i>${CAT[k][0]}<b>${dur(t[k])}</b></span>`).join('')}</div></div>
+  <div class="box"><p class="k">Registros</p>${S.ev.map(x=>`<div class="ev"><b>${hm(x.t)}</b><span>${esc(x.label)}${x.by?`<em>Assinado por ${esc(x.by)}</em>`:''}${x.txt?`<em>“${esc(x.txt)}”</em>`:''}</span><span class="tg" title="GPS${x.face?' e rosto':''} confirmados">${I.pin}${x.face?I.face:''}</span></div>`).join('')||'<p class="muted">Nenhum registro ainda.</p>'}</div>
+  ${S.phase==='fim'?`<button class="cta y" type="button" data-sheet="face">${I.face}<span>Confirmar com o rosto e enviar</span></button>`:S.phase==='op'?`<button class="cta d" type="button" data-act="encerrar">${I.stop}<span>Encerrar o dia às ${hm(S.clock)}</span></button>`:`<p class="muted" style="text-align:center">Para encerrar, o equipamento precisa estar operando.</p>`}`;
+},
+envio(){
+  const R=S.online?['Relatório do dia em PDF, assinado','Medição de horas lançada no Protheus','Ordem de manutenção aberta','Cópia enviada ao cliente por WhatsApp']:['Guardado com segurança no celular','Sobe sozinho quando o sinal voltar'];
+  return `<div class="done"><div class="ck">${I.check}</div><h2>${S.online?'Dia enviado':'Dia salvo'}</h2><p style="color:#aab1ba;margin:6px 0 0">${S.online?'Bom descanso, '+OP.f+'.':'Pode desligar o celular.'}</p></div>
+  <div class="box send">${R.map((r,i)=>`<div class="sr" data-sr="${i}"><i>${I.check}</i>${r}</div>`).join('')}</div>
+  <p class="muted" style="text-align:center;font-size:13px">Na proposta, o hub MuitoMaisPlay aplica a regra do contrato e lança no TOTVS Protheus.</p>`;
+},
+agenda(){
+  const A=[['21','seg','OS 48213','Braskem, Camaçari','07:00, LTM 1250'],['22','ter','OS 48230','Ford, Camaçari','06:30, LTM 1250'],['23','qua','OS 48241','Suzano, Mucuri','Viagem, saída 05:00'],['26','sáb','Folga','','']];
+  return A.map(([d,w,o,c,h],i)=>`<div class="box ag" ${i===0?'style="box-shadow:0 0 0 3px var(--g2) inset"':''}><div class="d"><b>${d}</b>${w}</div><div><p class="osn">${o}${i===0?' · hoje':''}</p><p class="v">${c||'Sem serviço'}</p><p class="muted" style="margin:0">${h}</p></div></div>`).join('');
+},
+hist(){
+  const H=[['sex 18',7.5,0,1],['qui 17',8,1,0],['qua 16',6,0,2.5],['ter 15',9,0,0],['seg 14',5,3,0]];
+  return `<div class="box"><p class="k">Horas por dia</p>${H.map(([d,c,dd,n])=>{const s=c+dd+n;return `<div class="hist"><span>${d}</span><div class="bar"><i style="width:${c/10*100}%;background:var(--ok)"></i><i style="width:${dd/10*100}%;background:var(--amb)"></i><i style="width:${n/10*100}%;background:var(--red)"></i></div><b>${String(s).replace('.',',')}h</b></div>`}).join('')}<div class="lg"><span><i style="background:var(--ok)"></i>Operando</span><span><i style="background:var(--amb)"></i>À disposição</span><span><i style="background:var(--red)"></i>Manutenção</span></div></div><p class="muted" style="text-align:center;font-size:13px">Exemplo de histórico</p>`;
+},
+perfil(){
+  return `<div class="box" style="text-align:center"><div class="ico" style="width:72px;height:72px;border-radius:50%;margin:0 auto 8px;background:var(--g2);color:var(--y)">${I.face2}</div><p class="big">${OP.n}</p><p class="muted" style="margin:2px 0 0">${OP.mat}, ${OP.base}</p></div>
+  <div class="box">${[['Operador de guindaste','Válido até 08/2027','ok'],['CNH categoria E','Válida até 03/2029','ok'],['ASO','Vence em 25 dias','wa'],['Rosto cadastrado','Neste celular','ok']].map(([a,b,c])=>`<div class="rowx"><div class="ico">${c==='ok'?I.shield:I.clock}</div><div style="flex:1"><p class="v">${a}</p><p class="muted" style="margin:0">${b}</p></div><span class="chip ${c}">${c==='ok'?'Em dia':'Atenção'}</span></div>`).join('')}</div>
+  <a class="cta w" href="tel:08007700618" style="text-decoration:none">${I.phone}<span>Falar com a base<small>0800 770 0618</small></span></a>`;
+}
+};
+
+function mapSvg(full){
+  return `<svg viewBox="0 0 360 ${full?260:150}" role="img" aria-label="Mapa com a rota da base até a obra"><rect width="360" height="260" fill="#e3e6ea"/><path d="M0 60h360M0 140h360M0 210h360M70 0v260M180 0v260M290 0v260" stroke="#fff" stroke-width="10"/><path d="M0 100 L360 30" stroke="#fff" stroke-width="14"/><rect x="200" y="150" width="70" height="45" rx="4" fill="#d3d7dc"/><rect x="95" y="160" width="60" height="35" rx="4" fill="#d3d7dc"/><path d="M300 0h60v90h-60z" fill="#cfe0c9"/>
+  <path class="${full?'route':''}" d="M40 ${full?225:130} L70 ${full?210:120} L70 140 L180 140 L180 60 L290 60 L${full?318:318} ${full?44:44}" fill="none" stroke="var(--g2)" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/><path class="${full?'route':''}" d="M40 ${full?225:130} L70 ${full?210:120} L70 140 L180 140 L180 60 L290 60 L318 44" fill="none" stroke="var(--y)" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="40" cy="${full?225:130}" r="9" fill="var(--g2)" stroke="#fff" stroke-width="3"/><g transform="translate(318 44)"><circle r="14" fill="var(--y)" stroke="var(--g2)" stroke-width="3"/><circle r="4" fill="var(--g2)"/></g>${full?'<text x="54" y="246" font-size="13" font-weight="700" fill="#4b5058" font-family="Montserrat">Filial Camaçari</text>':''}<text x="${full?230:226}" y="${full?24:84}" font-size="13" font-weight="800" fill="#1f2124" font-family="Montserrat">${OS.cli}</text></svg>`;
+}
+
+/* sheets */
+const SH={
+face(){return `<div class="grab"></div><p class="big" style="text-align:center">${S.auth?'Confirme que é você':'Olhe para a câmera'}</p><div class="scan" id="scan"><div class="brk"></div><svg class="p" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><circle cx="12" cy="9" r="4.5"/><path d="M3.5 22c1.8-4.6 5-6.8 8.5-6.8s6.7 2.2 8.5 6.8"/></svg><div class="ln"></div><div class="ck">${I.check}</div></div><p class="v" style="text-align:center" id="scant">Procurando seu rosto...</p><p class="muted" style="text-align:center;margin:0">Sem senha. Se não reconhecer, use o QR do crachá.</p>`},
+cliente(){const a=S.ev.find(e=>e.type==='cheguei');return `<div class="grab"></div><div class="box" style="background:var(--g2);color:#fff;box-shadow:none"><p class="k" style="color:#aab1ba">Entregue o celular ao responsável</p><p class="big">Confirma o início às ${hm(S.clock)}?</p><p style="margin:6px 0 0;color:#aab1ba;font-size:14px">O guindaste chegou às ${hm(a?a.t:S.clock)} e ficou à disposição por ${dur(S.clock-(a?a.t:S.clock))}.</p></div><label class="k" for="cn">Nome de quem libera</label><input class="inp" id="cn" autocomplete="off" value="${esc(S.cli||OS.resp)}"><p class="k" style="margin:0">Assinatura</p><canvas id="sig" aria-label="Assine aqui com o dedo"></canvas><div class="grid2"><button class="cta w" type="button" data-act="limpa" style="min-height:58px;font-size:17px;justify-content:center">Limpar</button><button class="cta y" type="button" data-act="liberou" style="min-height:58px;font-size:17px;justify-content:center">Confirmar</button></div><p class="muted" style="text-align:center;font-size:13px;margin:0">Sem tempo? Mandamos um link no WhatsApp do cliente para confirmar depois.</p>`},
+parada(){return `<div class="grab"></div><p class="big">Por que parou?</p>${MOT.map(([k,t,s,i])=>`<button type="button" class="opt ${S.motivo===k?'sel':''}" data-mot="${k}">${i}<span>${t}<small>${s}</small></span></button>`).join('')}<button class="cta r" type="button" data-act="parada" ${S.motivo?'':'disabled'}>${I.wrench}<span>Registrar parada às ${hm(S.clock)}</span></button>`},
+foto(){return `<div class="grab"></div><p class="big">Tire uma foto do problema</p><p class="muted" style="margin:0">${CK[S.ci][0]}</p><div class="cam" id="cam">Aponte para o problema</div><button class="shut" type="button" data-act="foto" aria-label="Tirar foto"></button>`},
+nota(){return `<div class="grab"></div><p class="big" style="text-align:center">Fale o que aconteceu</p><button class="mic" type="button" id="micb" data-act="grava" aria-label="Gravar">${I.mic}</button><div id="mict" class="muted" style="text-align:center">Toque e fale. O app escreve para você.</div>`}
+};
+function openSheet(n){sheet=n;$('sheet').innerHTML=SH[n]();$('sheet').classList.add('on');$('scrim').classList.add('on');if(n==='cliente')sig();if(n==='face')faceRun()}
+function closeSheet(){sheet=null;$('sheet').classList.remove('on');$('scrim').classList.remove('on')}
+
+function faceRun(){setTimeout(()=>{const s=$('scan');if(!s||sheet!=='face')return;s.classList.add('ok');$('scant').textContent=S.auth?'Confirmado: '+OP.n:'Bem-vindo, '+OP.n;setTimeout(()=>{if(sheet!=='face')return;closeSheet();if(!S.auth){S.auth=true;render()}else if(S.pending){const p=S.pending;S.pending=null;p()}else{S.sent=true;S.scr='envio';render();animSend()}},900)},1700)}
+function animSend(){document.querySelectorAll('.sr').forEach((r,i)=>setTimeout(()=>r.classList.add('on'),400+i*550))}
+let drew=false;
+function sig(){const c=$('sig'),r=devicePixelRatio||1;c.width=c.clientWidth*r;c.height=c.clientHeight*r;const x=c.getContext('2d');x.scale(r,r);x.lineWidth=3.2;x.lineCap='round';x.lineJoin='round';x.strokeStyle='#1f2124';drew=false;let on=false;const p=e=>{const b=c.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]};c.onpointerdown=e=>{on=true;c.setPointerCapture(e.pointerId);const[a,b]=p(e);x.beginPath();x.moveTo(a,b)};c.onpointermove=e=>{if(!on)return;const[a,b]=p(e);x.lineTo(a,b);x.stroke();drew=true};c.onpointerup=()=>on=false;$('cn').oninput=e=>S.cli=e.target.value}
+
+function needFace(fn){S.pending=fn;openSheet('face')}
+
+function act(a,el){
+  switch(a){
+  case 'sair':add('saida','Saiu da base para a obra','desloc');S.scr='rota';S.tab='hoje';break;
+  case 'cheguei':return needFace(()=>{add('cheguei','Chegou na obra','disp',{face:true});S.scr='hoje';render()});
+  case 'ckback':S.ci=Math.max(0,S.ci-1);break;
+  case 'chkfim':S.scr='hoje';toast('Checklist salvo');break;
+  case 'foto':{const c=$('cam');c.classList.add('cam','shot');c.textContent='Foto tirada';setTimeout(()=>{closeSheet();S.chk[S.ci]='bad';S.ci++;toast('Foto enviada para a manutenção');render()},700);return}
+  case 'limpa':return sig();
+  case 'liberou':{const n=(S.cli||OS.resp).trim();if(!drew){toast('Falta a assinatura do responsável');return}closeSheet();return needFace(()=>{add('liberou','Cliente liberou: início do trabalho','op',{face:true,by:n});render()})}
+  case 'pausa':add('pausa','Pausa para almoço','pausa');break;
+  case 'voltei':add('voltei','Voltou do almoço','op');break;
+  case 'parada':{const m=MOT.find(x=>x[0]===S.motivo);closeSheet();add('parada','Parada: '+m[1],'parada',{mot:S.motivo});break}
+  case 'retomei':add('retomei','Voltou a trabalhar','op');S.motivo=null;break;
+  case 'encerrar':add('encerrar','Fim do dia','fim');break;
+  case 'grava':{const b=$('micb');if(b.classList.contains('rec'))return;b.classList.add('rec');$('mict').innerHTML='<div class="wave">'+'<i></i>'.repeat(9).replace(/<i><\/i>/g,(m,i)=>`<i style="animation-delay:${(i%5)*.12}s"></i>`)+'</div>';setTimeout(()=>{if(sheet!=='nota')return;const txt='Cliente pediu para mudar a posição do guindaste, perdemos uns vinte minutos.';$('mict').innerHTML=`<div class="box" style="text-align:left"><p class="v" style="font-weight:600">“${txt}”</p></div><button class="cta y" type="button" data-act="notaok" style="margin-top:10px;justify-content:center">Salvar ocorrência</button>`;b.classList.remove('rec');S.ntxt=txt},2200);return}
+  case 'notaok':closeSheet();S.ev.push({t:S.clock,type:'nota',label:'Ocorrência por voz',txt:S.ntxt});toast('Ocorrência salva');break;
+  }
+  render();
+}
+
+function render(){
+  if(S.auth&&$('splash'))$('splash').remove();
+  $('sbt').textContent=hm(S.clock);$('clk').textContent=hm(S.clock);$('fclk').textContent=hm(S.clock);
+  $('sbi').innerHTML=(S.online?'<svg width="18" height="12" viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" fill="#fff"/><rect x="5" y="5" width="3" height="7" fill="#fff"/><rect x="10" y="2" width="3" height="10" fill="#fff"/><rect x="15" y="0" width="3" height="12" fill="#fff"/></svg>':'<span style="font-size:12px;color:var(--amb)">sem sinal</span>')+'<svg width="26" height="12" viewBox="0 0 26 12"><rect x=".5" y=".5" width="22" height="11" rx="3" fill="none" stroke="#fff"/><rect x="2" y="2" width="15" height="8" rx="1.5" fill="#fff"/></svg>';
+  $('cnet').textContent=S.online?'Tirar sinal':'Voltar sinal';$('cnet').classList.toggle('alert',!S.online);
+  const si=stepIdx();$('roteiro').innerHTML=ROT.map((r,i)=>`<li class="${i<si||(i===7&&S.sent)?'done':i===si?'on':''}">${r}</li>`).join('');
+  header();
+  if(!S.auth){$('view').innerHTML='';return}
+  $('view').innerHTML=V[S.scr]();$('view').scrollTop=0;
+  snap();
+}
+
+function example(){
+  S=fresh();S.auth=true;S.scr='resumo';CK.forEach((_,i)=>S.chk[i]='ok');S.ci=CK.length;
+  S.ev=[[6*60+15,'saida','Saiu da base para a obra'],[7*60,'cheguei','Chegou na obra',{face:true}],[9*60,'liberou','Cliente liberou: início do trabalho',{face:true,by:OS.resp}],[12*60,'pausa','Pausa para almoço'],[13*60,'voltei','Voltou do almoço'],[14*60,'parada','Parada: Manutenção ou quebra',{mot:'man'}],[16*60,'retomei','Voltou a trabalhar'],[17*60,'encerrar','Fim do dia']].map(([t,type,label,x])=>({t,type,label,...(x||{})}));
+  S.clock=17*60;S.phase='fim';closeSheet();render();toast('Dia exemplo: 06:15 às 17:00');
+}
+
+/* events */
+$('app').addEventListener('click',e=>{
+  const b=e.target.closest('button,[data-go]');if(!b||b.disabled)return;
+  const d=b.dataset;
+  if(d.tab){S.tab=d.tab;S.scr=d.tab;closeSheet();render()}
+  else if(d.go){S.scr=d.go;if(d.go==='check'&&S.ci>=CK.length&&Object.keys(S.chk).length<CK.length)S.ci=0;render()}
+  else if(d.sheet)openSheet(d.sheet);
+  else if(d.act)act(d.act,b);
+  else if(d.ck){if(d.ck==='bad'){openSheet('foto');return}S.chk[S.ci]='ok';S.ci++;render()}
+  else if(d.ci){S.ci=+d.ci;delete S.chk[d.ci];render()}
+  else if(d.mot){S.motivo=d.mot;$('sheet').innerHTML=SH.parada()}
+});
+$('scrim').onclick=()=>{if(sheet!=='face')closeSheet()};
+$('c15').onclick=()=>{S.clock+=15;render()};
+$('c60').onclick=()=>{S.clock+=60;render()};
+$('cnet').onclick=()=>{S.online=!S.online;if(S.online&&S.queue){toast(`${S.queue} registro(s) enviados agora`);S.queue=0}render()};
+$('cex').onclick=()=>{example();$('side').classList.remove('open')};
+$('crs').onclick=()=>{S=fresh();closeSheet();boot();$('side').classList.remove('open')};
+$('cfx').onclick=()=>$('side').classList.remove('open');
+$('fab').onclick=()=>$('side').classList.toggle('open');
+
+function boot(){
+  let sp=$('splash');if(!sp){sp=document.createElement('div');sp.id='splash';sp.className='splash';sp.innerHTML='<span class="logo">LOCAR<i></i></span><div class="hz"></div><span style="color:#aab1ba;font-weight:600">Apontamento de campo</span>';$('app').appendChild(sp)}
+  render();
+  setTimeout(()=>{sp.classList.add('out');setTimeout(()=>{if(!S.auth)openSheet('face')},300)},1300);
+}
+const start=d=>{if(d&&d.auth){S=Object.assign(fresh(),d);render()}else boot()};
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
