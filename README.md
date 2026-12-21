@@ -1,5 +1,6 @@
 # Locar Apontamento · simulador
 
-Demo da proposta MuitoMaisPlay para apontamento de campo (dados fictícios).
+Demo da proposta MuitoMaisPlay (dados fictícios).
 
-Arquivo único `index.html`, publicado via GitHub Pages.
+- App do operador: `/`
+- Painel de gestão: `/painel/`
